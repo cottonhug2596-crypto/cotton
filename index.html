@@ -2025,7 +2025,8 @@ V.sos=function(){const now=sosArea();const areas=[...SOS_AREAS].sort((a,b)=>(now
   <div class="sr"><div><b>1．報警 110</b><span class="sub">日本規定車禍一定要報警，保險和租車公司才能理賠</span></div><a class="btn p call" href="tel:110">${ic("phone")}撥打</a></div>
   <div class="sr"><div><b>2．有人受傷 119</b><span class="sub">叫救護車</span></div><a class="btn p call" href="tel:119">${ic("phone")}撥打</a></div>
   <div class="sr"><div><b>3．聯絡租車公司</b><span class="sub">電話在租車合約上</span></div></div>
-  <div class="sr"><div><b>道路救援 JAF</b><span class="sub">爆胎、沒電、拋錨</span></div>${callBtn("0570-00-8139")}</div>`)}`};
+  <div class="sr"><div><b>道路救援 JAF</b><span class="sub">爆胎、沒電、拋錨</span></div>${callBtn("0570-00-8139")}</div>`)}
+ <div class="card" style="display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center"><button type="button" class="btn p" data-hardreload style="min-width:60%;justify-content:center">重新整理</button><span class="sub">App 內容有更新時按一下，會抓最新版本（需要網路）</span></div>`};
 
 /* ---------- 工具：匯率、記帳、翻譯 ---------- */
 let toolTab=LS.get("tool","fx");
@@ -2317,6 +2318,12 @@ function route(){let r=(location.hash||"#today").slice(1);if(!V[r])r="today";
   const vh=app.querySelector(".dveh");if(vh)requestAnimationFrame(()=>requestAnimationFrame(()=>{vh.style.left=vh.dataset.to+"%";dayPrev=dayIdx}));
   initTL();gpScan();qrPaint();}
 function rerender(keepScroll){const y=scrollY;route();if(keepScroll)scrollTo(0,y)}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-hardreload]");if(!b)return;b.disabled=true;b.textContent="更新中…";
+  try{const r=await fetch("./index.html",{cache:"reload"});if(!r.ok)throw 0;
+    if(navigator.serviceWorker){const g=await navigator.serviceWorker.getRegistration();if(g)await g.update().catch(()=>{})}
+    if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+    location.reload()}
+  catch(err){b.disabled=false;b.textContent="重新整理";toast("沒有網路，等有網路再按一次")}});
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname)){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 gpStart();
 window.addEventListener("hashchange",()=>{route();scrollTo(0,0)});
